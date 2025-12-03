@@ -1,0 +1,176 @@
+/**
+ * Store Upgrades Manager - Admin Styles
+ * Styles for dynamic repeater rows and upgrade metabox
+ */
+
+.cf-upgrades-metabox-wrapper {
+	padding: 10px;
+}
+
+.cf-upgrades-description {
+	margin-bottom: 20px;
+	padding: 10px;
+	background: #f0f0f1;
+	border-left: 4px solid #2271b1;
+}
+
+.cf-upgrades-description p {
+	margin: 0;
+	line-height: 1.6;
+}
+
+.cf-upgrades-container {
+	margin-top: 15px;
+}
+
+#cf-upgrades-list {
+	margin-bottom: 15px;
+}
+
+.cf-upgrade-row {
+	margin-bottom: 15px;
+	padding: 15px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	transition: all 0.3s ease;
+}
+
+.cf-upgrade-row:hover {
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.cf-upgrade-row-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 15px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid #dcdcde;
+}
+
+.cf-upgrade-row-header h4 {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+	color: #1d2327;
+}
+
+.cf-remove-upgrade {
+	color: #b32d2e;
+	text-decoration: none;
+	cursor: pointer;
+	padding: 5px;
+	display: inline-flex;
+	align-items: center;
+	transition: color 0.2s ease;
+}
+
+.cf-remove-upgrade:hover {
+	color: #dc3232;
+}
+
+.cf-remove-upgrade .dashicons {
+	width: 20px;
+	height: 20px;
+	font-size: 20px;
+}
+
+.cf-upgrade-row-content {
+	display: grid;
+	grid-template-columns: 1fr 150px 150px;
+	gap: 15px;
+}
+
+.cf-field-group {
+	display: flex;
+	flex-direction: column;
+}
+
+.cf-field-group label {
+	margin-bottom: 5px;
+	font-weight: 600;
+	font-size: 13px;
+	color: #1d2327;
+}
+
+.cf-field-group .required {
+	color: #dc3232;
+	margin-left: 2px;
+}
+
+.cf-field-group input[type="number"],
+.cf-field-group select {
+	height: 38px;
+	padding: 6px 10px;
+	border: 1px solid #8c8f94;
+	border-radius: 4px;
+	font-size: 14px;
+}
+
+.cf-field-group input[type="number"]:focus,
+.cf-field-group select:focus {
+	border-color: #2271b1;
+	outline: none;
+	box-shadow: 0 0 0 1px #2271b1;
+}
+
+.cf-upgrade-product-select {
+	width: 100% !important;
+}
+
+.cf-upgrades-actions {
+	margin-top: 15px;
+	padding-top: 15px;
+	border-top: 1px solid #dcdcde;
+}
+
+.cf-add-upgrade {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+}
+
+.cf-add-upgrade::before {
+	content: "\f502";
+	font-family: dashicons;
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+}
+
+#cf-upgrade-row-template {
+	display: none;
+}
+
+/* Responsive adjustments */
+@media (max-width: 782px) {
+	.cf-upgrade-row-content {
+		grid-template-columns: 1fr;
+	}
+	
+	.cf-field-group input[type="number"],
+	.cf-field-group select {
+		width: 100%;
+	}
+}
+
+/* Select2 custom styles for WordPress admin */
+.select2-container--default .select2-selection--single {
+	height: 38px;
+	border-color: #8c8f94;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+	line-height: 38px;
+	padding-left: 10px;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+	height: 36px;
+}
+
+.select2-container--default.select2-container--focus .select2-selection--single {
+	border-color: #2271b1;
+	box-shadow: 0 0 0 1px #2271b1;
+}
