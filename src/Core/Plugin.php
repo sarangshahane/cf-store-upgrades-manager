@@ -15,6 +15,9 @@ use StoreUpgradesManager\Admin\ProductUpgradeMetaBox;
 use StoreUpgradesManager\Admin\ProductUpgradeSaver;
 use StoreUpgradesManager\Admin\Assets;
 use StoreUpgradesManager\Frontend\UpgradeApplier;
+use StoreUpgradesManager\Frontend\UpgradePageHandler;
+use StoreUpgradesManager\Frontend\UpgradeCartHandler;
+use StoreUpgradesManager\Frontend\UtmTracker;
 use StoreUpgradesManager\REST\UpgradeRestController;
 
 /**
@@ -242,6 +245,12 @@ class Plugin {
 	private function init_frontend(): void {
 		// Initialize upgrade applier (uses singleton pattern)
 		UpgradeApplier::instance()->init();
+
+		// Initialize upgrade page handler (uses singleton pattern)
+		UpgradePageHandler::instance()->init();
+
+		// Initialize upgrade cart handler (uses singleton pattern)
+		UpgradeCartHandler::instance()->init();
 	}
 
 	/**
