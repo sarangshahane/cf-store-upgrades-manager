@@ -17,7 +17,9 @@ use StoreUpgradesManager\Admin\Assets;
 use StoreUpgradesManager\Frontend\UpgradeApplier;
 use StoreUpgradesManager\Frontend\UpgradePageHandler;
 use StoreUpgradesManager\Frontend\UpgradeCartHandler;
+use StoreUpgradesManager\Frontend\BundleSwitchingHandler;
 use StoreUpgradesManager\Frontend\UtmTracker;
+use StoreUpgradesManager\Frontend\UpgradeProration;
 use StoreUpgradesManager\REST\UpgradeRestController;
 
 /**
@@ -251,6 +253,12 @@ class Plugin {
 
 		// Initialize upgrade cart handler (uses singleton pattern)
 		UpgradeCartHandler::instance()->init();
+
+		// Initialize bundle switching handler (uses singleton pattern)
+		BundleSwitchingHandler::instance()->init();
+
+		// Initialize upgrade proration (uses singleton pattern)
+		UpgradeProration::instance()->init();
 	}
 
 	/**

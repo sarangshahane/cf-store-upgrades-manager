@@ -127,19 +127,29 @@ class UpgradePricingDisplay {
 			$current_price    = (float) $current_product->get_price();
 			$price_difference = $new_price - $current_price;
 
-			// Calculate proration credit
+			// Calculate proration using WCS filter (CRITICAL: matches OLD plugin)
+			$days_in_old_cycle = max( 1, (int) $switch_item->get_days_in_old_cycle() );
+			$upgrade_amount = apply_filters(
+				'wcs_switch_proration_extra_to_pay',
+				0,
+				$switch_item->subscription,
+				$switch_item->cart_item,
+				$days_in_old_cycle
+			);
+
+			// Fallback to product price if filter returns invalid value
+			if ( ! is_numeric( $upgrade_amount ) || $upgrade_amount < 0.01 ) {
+				$upgrade_amount = $new_price;
+			}
+
+			// Calculate proration credit for display purposes
 			$days_until_next_payment = $switch_item->get_days_until_next_payment();
-			$days_in_old_cycle       = $switch_item->get_days_in_old_cycle();
 			$amount_paid_this_period = $switch_item->get_total_paid_for_current_period();
 
-			// Calculate proration credit (what customer already paid)
 			$proration_credit = 0.0;
 			if ( $days_in_old_cycle > 0 && $days_until_next_payment > 0 ) {
 				$proration_credit = ( $current_price * $days_until_next_payment ) / $days_in_old_cycle;
 			}
-
-			// Calculate upgrade amount (price difference minus credit)
-			$upgrade_amount = max( 0, $price_difference - $proration_credit );
 
 			// Get next payment date
 			$next_payment_date = $subscription->get_date( 'next_payment' );

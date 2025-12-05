@@ -1,605 +1,344 @@
-/**
- * Store Upgrades Manager - Frontend Styles
- * Styles for upgrade page, subscription list, and upgrade options
- */
 
-/* Login Form */
-.cf-store-user--login-form {
-	max-width: 400px;
-	margin: 40px auto;
-	padding: 30px;
-	background: #fff;
-	border: 1px solid #ddd;
-	border-radius: 4px;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+/* Main container styles */
+.cf-store-user-upgradables {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    border-radius: 4px;
+    width: 100%;
+    padding: 50px;
+    margin: 0 auto 50px auto;
+    background: #FFFFFF;
+    box-shadow: 0 1px 1px 0 #0000000D;
+    border: 1px solid #E5E7EB;
+}
+
+/* Price and upgrade button wrapper */
+.cf-store-user-upgradables-item .cf-store-user-upgradables-item-price-wrapper {
+    display: flex;
+    justify-content: space-between;
+}
+
+.cf-store-pricing-table {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 34px;
+}
+
+.cf-store-price {
+    background-color: #fff;
+    padding: 24px;
+    border-radius: 0.5rem;
+    /* width: 33.5em; */
+    border: 1px solid #E5E7EB;
+    box-shadow: 0 10px 32px -12px #95A0B233;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+}
+
+.cf-store-user-upgradables-item.cf-store-current-plan .cf-store-price {
+    border-color: #eed0c6;
+    background-color: #fff4f0;
+}
+
+
+.cf-store-user-upgradables .cf-store-title-wrap {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    min-height: 2em;
+}
+
+.cf-store-user-upgradables .cf-store-header {
+    vertical-align: middle;
+    /* margin: 0 0 20px 0; */
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+    display: flex;
+    color: #111827;
+    gap: 10px;
+}
+
+.cf-store-user-upgradables .cf-store-purchase-wrap {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    margin: 0 0 20px;
+    min-height: 3em;
+}
+
+.cf-store-user-upgradables .cf-store-h2 {
+    color: #111827;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    margin: 0 !important;
+}
+
+.cf-store-user-upgradables a.cf-store-upgrade.button{
+    cursor: pointer;
+    box-shadow: none;
+    text-decoration: none;
+    padding: 15px;
+    background: #f16334;
+    border-radius: 8px;
+    outline: none;
+    color: #ffffff;
+    border: 1px solid #f16334;
+    font-size: 18px;
+    line-height: 1;
+    transition: all 0.5s ease;
+    text-align: center;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
 }
 
-.cf-store-user--login-form p {
-	margin-bottom: 20px;
-	text-align: center;
-	font-size: 16px;
+.cf-store-user-upgradables a.cf-store-upgrade.button.cf-store-disabled-link {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+hr.cf-store-divider {
+    margin: 15px 0 10px 0 !important;
+}
+
+ul.cf-store-list {
+    display: block;
+    font-size: 0.9em;
+    margin: 0 0 10px 0;
+    list-style: none;
+    padding: 0 0 0 10px;
+}
+
+li.cf-store-list-item {
+    display: flex;
+    align-items: center;
+    margin: 0 0 8px 0;
+}
+.cf-store-list-item:before {
+    content: "\f00c";
+    color: #F16334;
+    font-family: "Font Awesome 5 Free", serif;
+    font-weight: 600;
+    font-size: 10px;
+    margin-right: 10px;
+}
+
+.cf-store-list-item .cf-store-coupon--discount{
+    font-weight: 700;
+    margin: 0 5px;
+}
+.cf-store-list-item .cf-store-coupon--code {
+    padding: 2px 10px;
+    border-radius: 4px;
+    border: 1px dashed #15803d;
+    font-size: 12px;
+    font-weight:600;
+    background-color: #dcfce7;
+    color: #15803d;
+    cursor: pointer;
+    margin: 0 5px;
+}
+
+.cf-store-user-upgradables-container {
+   display: flex;
+    flex-direction: column;
+    width: 100%;
+    justify-content: center;
+    gap: 40px;
+}
+
+.cf-store-upgrades-card--heading{
+    margin:0 !important;
+}
+
+.cf-store-plan-desc {
+    position: relative;
+    display: block;
+    padding: 30px;
+    background-color: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    word-wrap: break-word;
+    overflow: initial;
+    overflow-wrap: break-word;
+    list-style-type: none;
+}
+
+.cf-store-plan-desc > h4 {
+    margin: 0 0 30px 0;
+    font-weight: 600;
+    font-size: 16px;
+    color: #111827;
+    line-height: 24px;
+}
+
+.cf-store-plan-desc .cf-store-plan-list {
+    display: grid;
+    grid-template-columns: auto auto auto auto;
+    column-gap: 20px;
+    row-gap: 10px;
+    margin: 0;
+}
+
+.cf-store-plan-desc .cf-store-plan-list .cf-store-list-item{
+    margin: 0;
+}
+
+/* .cf-store-plan-desc .cf-store-plan-list .cf-store-plan-item {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: left;
+    height: 24px;
+    padding: 4px;
+    color: #4B5563;
+} */
+
+/* ToolTip CSS - Based on BSF Implementation */
+.bsf-tooltip {
+    position: relative;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-block;
+}
+
+.bsf-tooltip .bsf-exclamatory {
+    font-weight: bolder;
+    font-family: monospace;
+    width: 20px;
+    height: 20px;
+    background-color: #7A7A7A;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    font-size: 8px;
+    border: 2px solid #fff;
 }
 
-.cf-store-user--login-form form {
-	margin: 0;
+.bsf-tooltip .bsf-exclamatory:hover {
+    background-color: #9c9797;
 }
 
-.cf-store-user--login-form label {
-	display: block;
-	margin-bottom: 5px;
-	font-weight: 600;
+.bsf-tooltip .bsf-tooltip-content {
+    opacity: 0;
+    pointer-events: none;
+    bottom: 100%;
+    left: 50%;
+    position: absolute;
+    z-index: 10;
+    transform: translate(-50%, 10px);
+    transition: all 0.18s ease-out 0.18s;
+    background-color: #333;
+    padding: 15px 20px;
+    margin-bottom: 11px;
+    color: #fff;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 2;
+    white-space: normal;
+    width: 300px;
 }
 
-.cf-store-user--login-form input[type="text"],
-.cf-store-user--login-form input[type="password"] {
-	width: 100%;
-	padding: 10px;
-	margin-bottom: 15px;
-	border: 1px solid #ddd;
-	border-radius: 4px;
+.bsf-tooltip .bsf-tooltip-content::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #333;
 }
 
-.cf-store-user--login-form input[type="submit"] {
-	width: 100%;
-	padding: 12px;
-	background: #2271b1;
-	color: #fff;
-	border: none;
-	border-radius: 4px;
-	cursor: pointer;
-	font-size: 16px;
-}
-
-.cf-store-user--login-form input[type="submit"]:hover {
-	background: #135e96;
-}
-
-/* Subscription List */
-.cf-store-subscriptions-list {
-	max-width: 900px;
-	margin: 0 auto;
-	padding: 20px;
-}
-
-.cf-store-subscriptions-list h2 {
-	margin-bottom: 30px;
-	font-size: 28px;
-	border-bottom: 2px solid #2271b1;
-	padding-bottom: 10px;
-}
-
-.cf-store-subscription-item {
-	margin-bottom: 30px;
-	padding: 20px;
-	background: #fff;
-	border: 1px solid #ddd;
-	border-radius: 4px;
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.cf-store-subscription-item h3 {
-	margin: 0 0 15px 0;
-	font-size: 20px;
-	color: #2271b1;
-}
-
-.cf-store-subscription-products {
-	list-style: none;
-	padding: 0;
-	margin: 0;
-}
-
-.cf-store-subscription-products li {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	padding: 12px 0;
-	border-bottom: 1px solid #eee;
-}
-
-.cf-store-subscription-products li:last-child {
-	border-bottom: none;
-}
-
-.cf-store-subscription-products .product-name {
-	font-size: 16px;
-	font-weight: 500;
-}
-
-.cf-upgrade-button {
-	padding: 8px 20px !important;
-	background: #2271b1 !important;
-	color: #fff !important;
-	text-decoration: none !important;
-	border-radius: 4px;
-	font-size: 14px;
-	transition: background 0.3s ease;
-}
-
-.cf-upgrade-button:hover {
-	background: #135e96 !important;
-}
-
-/* No Subscriptions */
-.cf-store-no-subscriptions {
-	max-width: 600px;
-	margin: 40px auto;
-	padding: 40px;
-	background: #fff;
-	border: 1px solid #ddd;
-	border-radius: 4px;
-	text-align: center;
-}
-
-.cf-store-no-subscriptions p {
-	font-size: 16px;
-	margin: 0;
-}
-
-/* Error Messages */
-.cf-store-error {
-	padding: 15px;
-	background: #f8d7da;
-	border: 1px solid #f5c2c7;
-	border-radius: 4px;
-	color: #842029;
-	margin: 20px 0;
-}
-
-/* Upgrade Options View */
-.cf-store-upgrade-options {
-	max-width: 1200px;
-	margin: 0 auto;
-	padding: 20px;
-}
-
-.cf-store-upgrade-options h2 {
-	margin-bottom: 30px;
-	font-size: 28px;
-	border-bottom: 2px solid #2271b1;
-	padding-bottom: 10px;
-}
-
-.cf-store-upgrade-cards {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-	gap: 20px;
-	margin-bottom: 30px;
-}
-
-.cf-store-upgrade-card {
-	padding: 25px;
-	background: #fff;
-	border: 2px solid #ddd;
-	border-radius: 8px;
-	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-	transition: all 0.3s ease;
-}
-
-.cf-store-upgrade-card:hover {
-	border-color: #2271b1;
-	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.cf-store-upgrade-card h3 {
-	margin: 0 0 15px 0;
-	font-size: 20px;
-	color: #333;
-}
-
-.cf-store-upgrade-card .price {
-	font-size: 32px;
-	font-weight: 700;
-	color: #2271b1;
-	margin: 15px 0;
-}
-
-.cf-store-upgrade-card .price-details {
-	font-size: 14px;
-	color: #666;
-	margin-bottom: 20px;
-	line-height: 1.6;
-}
-
-.cf-store-upgrade-card .upgrade-features {
-	list-style: none;
-	padding: 0;
-	margin: 20px 0;
-}
-
-.cf-store-upgrade-card .upgrade-features li {
-	padding: 8px 0;
-	font-size: 14px;
-	border-bottom: 1px solid #f0f0f0;
-}
-
-.cf-store-upgrade-card .upgrade-features li:last-child {
-	border-bottom: none;
-}
-
-.cf-store-upgrade-card .upgrade-button {
-	display: block;
-	width: 100%;
-	padding: 12px;
-	background: #2271b1;
-	color: #fff;
-	text-align: center;
-	text-decoration: none;
-	border-radius: 4px;
-	font-size: 16px;
-	font-weight: 600;
-	transition: background 0.3s ease;
-}
-
-.cf-store-upgrade-card .upgrade-button:hover {
-	background: #135e96;
-}
-
-/* Price Tooltip */
-.cf-store-price-tooltip {
-	position: relative;
-	display: inline-block;
-	margin-left: 5px;
-	cursor: help;
-}
-
-.cf-store-price-tooltip .tooltip-icon {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 18px;
-	height: 18px;
-	background: #2271b1;
-	color: #fff;
-	border-radius: 50%;
-	font-size: 12px;
-	font-weight: 700;
-}
-
-.cf-store-price-tooltip .tooltip-content {
-	visibility: hidden;
-	position: absolute;
-	bottom: 125%;
-	left: 50%;
-	transform: translateX(-50%);
-	width: 250px;
-	padding: 12px;
-	background: #333;
-	color: #fff;
-	border-radius: 4px;
-	font-size: 13px;
-	line-height: 1.6;
-	z-index: 1000;
-	opacity: 0;
-	transition: opacity 0.3s ease;
-}
-
-.cf-store-price-tooltip:hover .tooltip-content {
-	visibility: visible;
-	opacity: 1;
-}
-
-.cf-store-price-tooltip .tooltip-content::after {
-	content: "";
-	position: absolute;
-	top: 100%;
-	left: 50%;
-	margin-left: -5px;
-	border-width: 5px;
-	border-style: solid;
-	border-color: #333 transparent transparent transparent;
-}
 
-/* Responsive Design */
-@media (max-width: 768px) {
-	.cf-store-upgrade-cards {
-		grid-template-columns: 1fr;
-	}
-
-	.cf-store-subscription-products li {
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 10px;
-	}
-
-	.cf-upgrade-button {
-		margin-top: 10px;
-	}
-}
-
-/* Additional Styles */
-.cf-store-current-subscription {
-	margin-bottom: 30px;
-	padding: 20px;
-	background: #f8f9fa;
-	border-left: 4px solid #2271b1;
-	border-radius: 4px;
-}
-
-.cf-store-current-subscription h2 {
-	margin: 0 0 10px 0;
-	font-size: 24px;
-}
-
-.cf-store-current-subscription .current-plan {
-	margin: 0;
-	font-size: 16px;
-	color: #333;
-}
-
-.cf-store-back-link {
-	margin-top: 30px;
-	padding-top: 20px;
-	border-top: 1px solid #ddd;
-}
-
-.cf-store-no-upgrades {
-	padding: 40px;
-	background: #fff;
-	border: 1px solid #ddd;
-	border-radius: 4px;
-	text-align: center;
-}
-
-.cf-store-no-upgrades p {
-	margin: 0;
-	font-size: 16px;
-}
-
-/* Loading State */
-.upgrade-button.loading {
-	opacity: 0.7;
-	cursor: not-allowed;
-}
-
-.cf-store-loading-overlay {
-	position: fixed;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	background: rgba(0, 0, 0, 0.5);
-	z-index: 9999;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
-
-.cf-store-loading-overlay .spinner {
-	width: 50px;
-	height: 50px;
-	border: 5px solid #f3f3f3;
-	border-top: 5px solid #2271b1;
-	border-radius: 50%;
-	animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-	0% { transform: rotate(0deg); }
-	100% { transform: rotate(360deg); }
-}
-
-/* Copy Button */
-.cf-copy-coupon-btn {
-	padding: 5px 15px;
-	background: #f0f0f1;
-	border: 1px solid #ddd;
-	border-radius: 4px;
-	cursor: pointer;
-	font-size: 14px;
-	transition: all 0.3s ease;
-}
-
-.cf-copy-coupon-btn:hover {
-	background: #e0e0e1;
-}
-
-.cf-copy-coupon-btn.copied {
-	background: #4caf50;
-	color: #fff;
-	border-color: #4caf50;
-}
-
-/* Recurring Price Display */
-.recurring-price {
-	padding: 10px 0;
-	font-weight: 500;
-}
-
-/* Section Titles */
-.cf-store-upgrades-section {
-	margin-bottom: 40px;
-}
-
-.cf-store-upgrades-section .section-title {
-	margin-bottom: 15px;
-	font-size: 24px;
-	color: #333;
-	border-bottom: 2px solid #2271b1;
-	padding-bottom: 10px;
-}
-
-.cf-store-upgrades-section .section-description {
-	margin-bottom: 25px;
-	font-size: 15px;
-	color: #666;
-}
-
-/* Current Plan Badge */
-.cf-store-upgrade-card.current-plan {
-	border-color: #4caf50;
-	background: #f1f8f4;
-	position: relative;
-}
-
-.current-plan-badge {
-	position: absolute;
-	top: -10px;
-	right: 15px;
-	background: #4caf50;
-	color: #fff;
-	padding: 5px 15px;
-	border-radius: 20px;
-	font-size: 12px;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.5px;
-	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-}
-
-.current-plan-button {
-	background: #ccc !important;
-	cursor: not-allowed !important;
-	opacity: 0.7;
-}
-
-/* Bundle Badge */
-.bundle-badge {
-	position: absolute;
-	top: -10px;
-	right: 15px;
-	background: #ff9800;
-	color: #fff;
-	padding: 5px 15px;
-	border-radius: 20px;
-	font-size: 12px;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.5px;
-	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-}
-
-.bundle-card {
-	border-color: #ff9800;
-	position: relative;
-}
-
-.bundle-card:hover {
-	border-color: #f57c00;
-	box-shadow: 0 4px 15px rgba(255, 152, 0, 0.3);
-}
-
-/* Price Container */
-.price-container {
-	margin: 20px 0;
-}
-
-.price-container .price {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	flex-wrap: wrap;
-}
-
-.price-container .price-label {
-	font-size: 14px;
-	font-weight: 400;
-	color: #666;
-}
-
-/* Plan Title and Description */
-.plan-title {
-	margin: 15px 0 10px 0 !important;
-	font-size: 22px !important;
-	color: #2271b1 !important;
-}
-
-.plan-description {
-	margin: 10px 0 15px 0;
-	font-size: 14px;
-	color: #666;
-	line-height: 1.6;
-}
-
-/* Subscription Details */
-.subscription-details {
-	margin-top: 10px;
-	font-size: 14px;
-	color: #666;
-}
-
-.subscription-details .subscription-id,
-.subscription-details .next-payment {
-	font-weight: 600;
-	color: #333;
+.bsf-tooltip:hover .bsf-tooltip-content {
+    opacity: 1;
+    pointer-events: all;
+    transform: translate(-50%, 0);
 }
 
-/* Tooltip Breakdown */
-.tooltip-breakdown {
-	padding: 5px 0;
+.bsf-tooltip-content ul{
+    margin: 0;
+    padding-left: 0;
+    list-style-position: inside;
 }
 
-.tooltip-breakdown .breakdown-row {
-	display: flex;
-	justify-content: space-between;
-	padding: 6px 0;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-}
+/* ToolTip CSS */
 
-.tooltip-breakdown .breakdown-row:last-child {
-	border-bottom: none;
-}
+/* Media CSS */
 
-.tooltip-breakdown .breakdown-row.total {
-	margin-top: 8px;
-	padding-top: 12px;
-	border-top: 2px solid rgba(255, 255, 255, 0.3);
-	border-bottom: none;
+@media only screen and ( max-width: 768px ) {
+    .cf-store-pricing-table,
+    .cf-store-plan-desc .cf-store-plan-list {
+        display: flex;
+        flex-direction: column;
+    }
 }
+/* Media CSS */
 
-.tooltip-breakdown .breakdown-row.credit {
-	color: #4caf50;
+/* Login form CSS */
+#loginform{
+    width: 400px;
+    margin: 0 auto;
+    background-color: #fff;
+    padding: 20px;
+    border-radius:4px;
 }
 
-.tooltip-breakdown .breakdown-row.discount {
-	color: #ff9800;
+#loginform p:last-child{
+    margin-bottom:0px;
 }
 
-.tooltip-breakdown .label {
-	font-size: 12px;
+#loginform p{
+    margin-bottom:15px;
 }
 
-.tooltip-breakdown .value {
-	font-size: 12px;
-	font-weight: 600;
+#loginform input[type="text"],
+#loginform input[type="password"],
+#loginform input[type="submit"]{
+    width:100%;
 }
+/* Login form CSS */
 
-.tooltip-breakdown .discount-value {
-	color: #ff9800;
+.cf-store-user-upgradables .my_account_subscriptions .woocommerce-orders-table__cell.subscription-actions{
+    text-align: center;
 }
 
-/* Coupon Code Block */
-.coupon-code-block {
-	margin: 15px 0;
-	padding: 12px;
-	background: #f8f9fa;
-	border: 1px dashed #ddd;
-	border-radius: 4px;
+/* Hide View button on upgrades page */
+.cf-store-user-upgradables .my_account_subscriptions .woocommerce-orders-table__cell.subscription-actions .woocommerce-button.view:not(.cf-store-view--button){
+    display: none;
 }
+/* Hide View button on upgrades page */
 
-.coupon-code-block .coupon-label {
-	font-size: 12px;
-	color: #666;
-	margin-bottom: 6px;
-	text-transform: uppercase;
-	letter-spacing: 0.5px;
-	font-weight: 600;
+/* Remove the effects of BR tag */
+.cf-store-user-upgradables .my_account_subscriptions .woocommerce-orders-table__cell.subscription-id br,
+.cf-store-user-upgradables .my_account_subscriptions .woocommerce-orders-table__cell.subscription-actions br {
+    display: none;
 }
-
-.coupon-code-wrapper {
-	display: flex;
-	align-items: center;
-	gap: 8px;
+.cf-store-user-upgradables .my_account_subscriptions .woocommerce-orders-table__cell,
+.cf-store-user-upgradables .my_account_subscriptions .woocommerce-orders-table__header {
+    padding: 6px 12px
 }
+/* Remove the effects of BR tag */
 
-.coupon-code {
-	flex: 1;
-	padding: 8px 12px;
-	background: #fff;
-	border: 1px solid #ddd;
-	border-radius: 4px;
-	font-family: monospace;
-	font-size: 14px;
-	color: #2271b1;
-	font-weight: 700;
-}
+/* My Subscriptions Section in My-Account: CSS for Action Button Display */
+.entry-content .woocommerce-MyAccount-content .my_account_subscriptions .subscription-actions{
+    display: flex;
+    justify-content: center;
+} 
+/* My Subscriptions Section in My-Account: CSS for Action Button Display */
