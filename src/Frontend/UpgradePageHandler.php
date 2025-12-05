@@ -469,6 +469,7 @@ class UpgradePageHandler {
 
 	/**
 	 * Get upgrade options for a product.
+	 * Returns product-wide upgrade rules (where from_variation_id == 0).
 	 *
 	 * @param int $product_id Product ID.
 	 * @return array Array of upgrade options with product details.
@@ -483,25 +484,89 @@ class UpgradePageHandler {
 		$options = array();
 
 		foreach ( $upgrades as $upgrade ) {
-			$upgrade_product_id   = isset( $upgrade['product_id'] ) ? (int) $upgrade['product_id'] : 0;
-			$upgrade_variation_id = isset( $upgrade['variation_id'] ) ? (int) $upgrade['variation_id'] : 0;
+			// Support both old and new field names for backward compatibility
+			$to_product_id   = isset( $upgrade['to_product_id'] ) ? (int) $upgrade['to_product_id'] : ( isset( $upgrade['product_id'] ) ? (int) $upgrade['product_id'] : 0 );
+			$to_variation_id = isset( $upgrade['to_variation_id'] ) ? (int) $upgrade['to_variation_id'] : ( isset( $upgrade['variation_id'] ) ? (int) $upgrade['variation_id'] : 0 );
+			$from_variation_id = isset( $upgrade['from_variation_id'] ) ? (int) $upgrade['from_variation_id'] : 0;
 
-			if ( $upgrade_product_id <= 0 ) {
+			if ( $to_product_id <= 0 ) {
+				continue;
+			}
+
+			// Only include product-wide rules (from_variation_id == 0)
+			if ( $from_variation_id !== 0 ) {
 				continue;
 			}
 
 			// Get product object
-			$product = $upgrade_variation_id > 0 
-				? wc_get_product( $upgrade_variation_id ) 
-				: wc_get_product( $upgrade_product_id );
+			$product = $to_variation_id > 0 
+				? wc_get_product( $to_variation_id ) 
+				: wc_get_product( $to_product_id );
 
 			if ( ! $product ) {
 				continue;
 			}
 
 			$options[] = array(
-				'product_id'      => $upgrade_product_id,
-				'variation_id'    => $upgrade_variation_id,
+				'product_id'      => $to_product_id,
+				'variation_id'    => $to_variation_id,
+				'product'         => $product,
+				'discount_type'   => $upgrade['discount_type'] ?? 'percent',
+				'discount_value'  => (float) ( $upgrade['discount_value'] ?? 0 ),
+				'sort_order'      => (int) ( $upgrade['sort_order'] ?? 0 ),
+			);
+		}
+
+		// Sort by sort_order
+		usort( $options, function( $a, $b ) {
+			return $a['sort_order'] <=> $b['sort_order'];
+		} );
+
+		return $options;
+	}
+
+	/**
+	 * Get upgrade options for a specific variation.
+	 * Returns upgrade rules matching the variation or product-wide rules.
+	 *
+	 * @param int $variation_id Variation ID.
+	 * @return array Array of upgrade options with product details.
+	 */
+	private function get_upgrade_options_for_variation( int $variation_id ): array {
+		if ( $variation_id <= 0 ) {
+			// Fallback for simple products - get product-wide rules
+			return array();
+		}
+
+		$upgrades = $this->repository->get_for_variation( $variation_id );
+
+		if ( empty( $upgrades ) ) {
+			return array();
+		}
+
+		$options = array();
+
+		foreach ( $upgrades as $upgrade ) {
+			// Support both old and new field names for backward compatibility
+			$to_product_id   = isset( $upgrade['to_product_id'] ) ? (int) $upgrade['to_product_id'] : ( isset( $upgrade['product_id'] ) ? (int) $upgrade['product_id'] : 0 );
+			$to_variation_id = isset( $upgrade['to_variation_id'] ) ? (int) $upgrade['to_variation_id'] : ( isset( $upgrade['variation_id'] ) ? (int) $upgrade['variation_id'] : 0 );
+
+			if ( $to_product_id <= 0 ) {
+				continue;
+			}
+
+			// Get product object
+			$product = $to_variation_id > 0 
+				? wc_get_product( $to_variation_id ) 
+				: wc_get_product( $to_product_id );
+
+			if ( ! $product ) {
+				continue;
+			}
+
+			$options[] = array(
+				'product_id'      => $to_product_id,
+				'variation_id'    => $to_variation_id,
 				'product'         => $product,
 				'discount_type'   => $upgrade['discount_type'] ?? 'percent',
 				'discount_value'  => (float) ( $upgrade['discount_value'] ?? 0 ),
@@ -521,12 +586,20 @@ class UpgradePageHandler {
 	 * Prepare upgrade options with full pricing data.
 	 *
 	 * @param int              $product_id   Current product ID.
-	 * @param \WC_Subscription $subscription Subscription object.
-	 * @param \WC_Order_Item   $item         Subscription item.
+	 * @param WC_Subscription $subscription Subscription object.
+	 * @param WC_Order_Item   $item         Subscription item.
 	 * @return array Prepared upgrade options with pricing.
 	 */
 	private function prepare_upgrade_options_data( int $product_id, $subscription, $item ): array {
-		$upgrade_options = $this->get_upgrade_options( $product_id );
+		// Get variation ID if this is a variation
+		$variation_id = $item->get_variation_id();
+	
+		// Use appropriate method based on whether this is a variation
+		if ( $variation_id > 0 ) {
+			$upgrade_options = $this->get_upgrade_options_for_variation( $variation_id );
+		} else {
+			$upgrade_options = $this->get_upgrade_options( $product_id );
+		}
 
 		if ( empty( $upgrade_options ) ) {
 			return array();

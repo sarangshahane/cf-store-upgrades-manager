@@ -163,8 +163,12 @@ class UpgradeApplier {
 	 */
 	private function find_matching_upgrade( array $upgrades, int $upgrade_product_id, ?int $upgrade_variation_id ): ?array {
 		foreach ( $upgrades as $upgrade ) {
-			$matches_product   = isset( $upgrade['product_id'] ) && (int) $upgrade['product_id'] === $upgrade_product_id;
-			$upgrade_var_id    = isset( $upgrade['variation_id'] ) ? (int) $upgrade['variation_id'] : null;
+			// Support both new format (to_product_id/to_variation_id) and legacy format (product_id/variation_id)
+			$to_product_id = isset( $upgrade['to_product_id'] ) ? (int) $upgrade['to_product_id'] : ( isset( $upgrade['product_id'] ) ? (int) $upgrade['product_id'] : 0 );
+			$to_variation_id = isset( $upgrade['to_variation_id'] ) ? (int) $upgrade['to_variation_id'] : ( isset( $upgrade['variation_id'] ) ? (int) $upgrade['variation_id'] : 0 );
+			
+			$matches_product   = $to_product_id === $upgrade_product_id;
+			$upgrade_var_id    = $to_variation_id > 0 ? $to_variation_id : null;
 			$matches_variation = $upgrade_var_id === $upgrade_variation_id;
 
 			if ( $matches_product && $matches_variation ) {

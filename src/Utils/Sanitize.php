@@ -56,10 +56,9 @@ class Sanitize {
 	 * Sanitize discount type
 	 *
 	 * @param mixed $type The discount type to sanitize.
-	 * @return string The sanitized discount type ('percent' or 'fixed').
+	 * @return string The sanitized discount type ('percent', 'fixed', 'price', or 'coupon').
 	 */
 	public function sanitize_discount_type( $type ) {
-		$allowed_types = array( 'fixed', 'percentage', 'percent' );
 		$sanitized = sanitize_text_field( $type );
 
 		// Normalize 'percentage' to 'percent'
@@ -67,6 +66,7 @@ class Sanitize {
 			$sanitized = 'percent';
 		}
 
+		$allowed_types = array( 'fixed', 'percent', 'price', 'coupon' );
 		return in_array( $sanitized, $allowed_types, true ) ? $sanitized : 'percent';
 	}
 }

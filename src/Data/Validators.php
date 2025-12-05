@@ -22,63 +22,112 @@ class Validators {
 	 * Validate a single upgrade item.
 	 *
 	 * @param array $item The upgrade item to validate.
-	 * @param int   $source_product_id The product ID this upgrade belongs to.
+	 * @param int   $source_product_id The product ID this upgrade belongs to (deprecated, no longer used).
 	 * @return array Array with 'valid' (bool) and 'errors' (array) keys.
 	 */
-	public static function validate_item( array $item, int $source_product_id ): array {
+	public static function validate_item( array $item, int $source_product_id = 0 ): array {
 		$errors = array();
 
-		// Validate product_id exists and is a valid product.
-		if ( empty( $item['product_id'] ) ) {
-			$errors[] = __( 'Product ID is required.', 'cf-store-upgrades-manager' );
+		// Validate FROM product_id exists and is a valid product.
+		if ( empty( $item['from_product_id'] ) ) {
+			$errors[] = __( 'FROM Product ID is required.', 'cf-store-upgrades-manager' );
 		} else {
-			$product_id = absint( $item['product_id'] );
-			if ( ! self::is_valid_product( $product_id ) ) {
+			$from_product_id = absint( $item['from_product_id'] );
+			if ( ! self::is_valid_product( $from_product_id ) ) {
 				$errors[] = sprintf(
 					/* translators: %d: product ID */
-					__( 'Product ID %d does not exist or is not a valid product.', 'cf-store-upgrades-manager' ),
-					$product_id
+					__( 'FROM Product ID %d does not exist or is not a valid product.', 'cf-store-upgrades-manager' ),
+					$from_product_id
 				);
-			}
-
-			// Check for self-referential mapping.
-			if ( $product_id === $source_product_id ) {
-				$errors[] = __( 'A product cannot be an upgrade to itself.', 'cf-store-upgrades-manager' );
 			}
 		}
 
-		// Validate variation_id if provided.
-		if ( ! empty( $item['variation_id'] ) ) {
-			$variation_id = absint( $item['variation_id'] );
-			if ( ! self::is_valid_variation( $variation_id, $item['product_id'] ?? 0 ) ) {
+		// Validate TO product_id exists and is a valid product.
+		if ( empty( $item['to_product_id'] ) ) {
+			$errors[] = __( 'TO Product ID is required.', 'cf-store-upgrades-manager' );
+		} else {
+			$to_product_id = absint( $item['to_product_id'] );
+			if ( ! self::is_valid_product( $to_product_id ) ) {
 				$errors[] = sprintf(
-					/* translators: %d: variation ID */
-					__( 'Variation ID %d does not exist or does not belong to the selected product.', 'cf-store-upgrades-manager' ),
-					$variation_id
+					/* translators: %d: product ID */
+					__( 'TO Product ID %d does not exist or is not a valid product.', 'cf-store-upgrades-manager' ),
+					$to_product_id
 				);
 			}
+		}
+
+		// Validate FROM variation_id if provided.
+		if ( ! empty( $item['from_variation_id'] ) ) {
+			$from_variation_id = absint( $item['from_variation_id'] );
+			$from_product_id   = absint( $item['from_product_id'] ?? 0 );
+			if ( ! self::is_valid_variation( $from_variation_id, $from_product_id ) ) {
+				$errors[] = sprintf(
+					/* translators: %d: variation ID */
+					__( 'FROM Variation ID %d does not exist or does not belong to the selected FROM product.', 'cf-store-upgrades-manager' ),
+					$from_variation_id
+				);
+			}
+		}
+
+		// Validate TO variation_id if provided.
+		// if ( ! empty( $item['to_variation_id'] ) ) {
+		// 	$to_variation_id = absint( $item['to_variation_id'] );
+		// 	$to_product_id   = absint( $item['to_product_id'] ?? 0 );
+		// 	if ( ! self::is_valid_variation( $to_variation_id, $to_product_id ) ) {
+		// 		$errors[] = sprintf(
+		// 			/* translators: %d: variation ID */
+		// 			__( 'TO Variation ID %d does not exist or does not belong to the selected TO product.', 'cf-store-upgrades-manager' ),
+		// 			$to_variation_id
+		// 		);
+		// 	}
+		// }
+
+		// Check for self-referential mapping (only block same variation to itself).
+		$from_variation_id = ! empty( $item['from_variation_id'] ) ? absint( $item['from_variation_id'] ) : 0;
+		$to_variation_id   = ! empty( $item['to_variation_id'] ) ? absint( $item['to_variation_id'] ) : 0;
+
+		if ( $from_variation_id > 0 && $to_variation_id > 0 && $from_variation_id === $to_variation_id ) {
+			$errors[] = __( 'Cannot upgrade a variation to itself.', 'cf-store-upgrades-manager' );
 		}
 
 		// Validate discount_type.
 		if ( empty( $item['discount_type'] ) ) {
 			$errors[] = __( 'Discount type is required.', 'cf-store-upgrades-manager' );
-		} elseif ( ! in_array( $item['discount_type'], array( 'percent', 'fixed' ), true ) ) {
-			$errors[] = __( 'Discount type must be either "percent" or "fixed".', 'cf-store-upgrades-manager' );
+		} elseif ( ! in_array( $item['discount_type'], array( 'percent', 'fixed', 'price', 'coupon' ), true ) ) {
+			$errors[] = __( 'Discount type must be one of: "percent", "fixed", "price", or "coupon".', 'cf-store-upgrades-manager' );
 		}
 
-		// Validate discount_value.
-		if ( ! isset( $item['discount_value'] ) ) {
-			$errors[] = __( 'Discount value is required.', 'cf-store-upgrades-manager' );
-		} else {
-			$discount_value = floatval( $item['discount_value'] );
-			$discount_type  = $item['discount_type'] ?? '';
+		$discount_type = $item['discount_type'] ?? '';
 
-			if ( $discount_value < 0 ) {
-				$errors[] = __( 'Discount value cannot be negative.', 'cf-store-upgrades-manager' );
+		// Validate coupon-specific requirements.
+		if ( 'coupon' === $discount_type ) {
+			if ( empty( $item['coupon_id'] ) ) {
+				$errors[] = __( 'Coupon ID is required when discount type is "coupon".', 'cf-store-upgrades-manager' );
+			} else {
+				$coupon_id = absint( $item['coupon_id'] );
+				$coupon    = new \WC_Coupon( $coupon_id );
+				if ( ! $coupon || ! $coupon->get_id() ) {
+					$errors[] = sprintf(
+						/* translators: %d: coupon ID */
+						__( 'Coupon ID %d does not exist or is not a valid coupon.', 'cf-store-upgrades-manager' ),
+						$coupon_id
+					);
+				}
 			}
+		} else {
+			// Validate discount_value for non-coupon types.
+			if ( ! isset( $item['discount_value'] ) ) {
+				$errors[] = __( 'Discount value is required.', 'cf-store-upgrades-manager' );
+			} else {
+				$discount_value = floatval( $item['discount_value'] );
 
-			if ( 'percent' === $discount_type && $discount_value > 100 ) {
-				$errors[] = __( 'Percentage discount cannot exceed 100%.', 'cf-store-upgrades-manager' );
+				if ( $discount_value < 0 ) {
+					$errors[] = __( 'Discount value cannot be negative.', 'cf-store-upgrades-manager' );
+				}
+
+				if ( 'percent' === $discount_type && $discount_value > 100 ) {
+					$errors[] = __( 'Percentage discount cannot exceed 100%.', 'cf-store-upgrades-manager' );
+				}
 			}
 		}
 
@@ -115,10 +164,12 @@ class Validators {
 				continue;
 			}
 
-			// Check for duplicates.
-			$product_id   = absint( $item['product_id'] );
-			$variation_id = ! empty( $item['variation_id'] ) ? absint( $item['variation_id'] ) : 0;
-			$upgrade_key  = $product_id . '-' . $variation_id;
+			// Check for duplicates using composite key (from_product_id, from_variation_id, to_product_id, to_variation_id).
+			$from_product_id   = absint( $item['from_product_id'] ?? 0 );
+			$from_variation_id = ! empty( $item['from_variation_id'] ) ? absint( $item['from_variation_id'] ) : 0;
+			$to_product_id     = absint( $item['to_product_id'] ?? 0 );
+			$to_variation_id   = ! empty( $item['to_variation_id'] ) ? absint( $item['to_variation_id'] ) : 0;
+			$upgrade_key       = $from_product_id . '-' . $from_variation_id . '-' . $to_product_id . '-' . $to_variation_id;
 
 			if ( in_array( $upgrade_key, $seen_upgrades, true ) ) {
 				$errors[] = sprintf(
@@ -190,15 +241,24 @@ class Validators {
 	 * @return array Sanitized upgrade item.
 	 */
 	public static function sanitize_item( array $item ): array {
-		return array(
-			'product_id'     => isset( $item['product_id'] ) ? absint( $item['product_id'] ) : 0,
-			'variation_id'   => ! empty( $item['variation_id'] ) ? absint( $item['variation_id'] ) : null,
-			'discount_type'  => isset( $item['discount_type'] ) && in_array( $item['discount_type'], array( 'percent', 'fixed' ), true )
+		$sanitized = array(
+			'from_product_id'   => isset( $item['from_product_id'] ) ? absint( $item['from_product_id'] ) : 0,
+			'from_variation_id' => ! empty( $item['from_variation_id'] ) ? absint( $item['from_variation_id'] ) : 0,
+			'to_product_id'     => isset( $item['to_product_id'] ) ? absint( $item['to_product_id'] ) : 0,
+			'to_variation_id'   => ! empty( $item['to_variation_id'] ) ? absint( $item['to_variation_id'] ) : 0,
+			'discount_type'     => isset( $item['discount_type'] ) && in_array( $item['discount_type'], array( 'percent', 'fixed', 'price', 'coupon' ), true )
 				? sanitize_text_field( $item['discount_type'] )
 				: 'percent',
-			'discount_value' => isset( $item['discount_value'] ) ? floatval( $item['discount_value'] ) : 0.0,
-			'sort_order'     => isset( $item['sort_order'] ) ? absint( $item['sort_order'] ) : 0,
+			'discount_value'    => isset( $item['discount_value'] ) ? floatval( $item['discount_value'] ) : 0.0,
+			'sort_order'        => isset( $item['sort_order'] ) ? absint( $item['sort_order'] ) : 0,
 		);
+		
+		// Include coupon_id if present
+		if ( isset( $item['coupon_id'] ) ) {
+			$sanitized['coupon_id'] = absint( $item['coupon_id'] );
+		}
+		
+		return $sanitized;
 	}
 
 	/**

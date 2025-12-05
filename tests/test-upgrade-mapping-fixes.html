@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upgrade Mapping System - Fix Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, sans-serif;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #f0f0f1;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.04);
+        }
+        h1 { color: #1d2327; border-bottom: 3px solid #2271b1; padding-bottom: 10px; }
+        h2 { color: #2271b1; margin-top: 0; }
+        .test-result { padding: 10px; margin: 10px 0; border-radius: 4px; }
+        .pass { background: #d4edda; border-left: 4px solid #28a745; color: #155724; }
+        .fail { background: #f8d7da; border-left: 4px solid #dc3545; color: #721c24; }
+        .info { background: #d1ecf1; border-left: 4px solid #17a2b8; color: #0c5460; }
+        button { 
+            background: #2271b1; 
+            color: white; 
+            border: none; 
+            padding: 8px 16px; 
+            border-radius: 3px; 
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #135e96; }
+        button.danger { background: #b32d2e; }
+        button.danger:hover { background: #dc3232; }
+        #test-container {
+            border: 1px solid #dcdcde;
+            padding: 15px;
+            margin: 10px 0;
+            background: #fafafa;
+        }
+        .upgrade-row {
+            background: white;
+            border: 1px solid #dcdcde;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+        .row-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #dcdcde;
+        }
+        .field-group {
+            margin-bottom: 10px;
+        }
+        input, select {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #8c8f94;
+            border-radius: 2px;
+        }
+        pre {
+            background: #23282d;
+            color: #eee;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .stat-box {
+            padding: 15px;
+            text-align: center;
+            border-radius: 4px;
+            background: #f0f0f1;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2271b1;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #50575e;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 Upgrade Mapping System - Fix Verification</h1>
+    
+    <div class="test-section">
+        <h2>Test Controls</h2>
+        <button onclick="runAllTests()">▶️ Run All Tests</button>
+        <button onclick="clearResults()">🗑️ Clear Results</button>
+        <button onclick="inspectDOM()">🔍 Inspect DOM</button>
+        <button onclick="simulateFormSubmit()">📤 Simulate Form Submit</button>
+    </div>
+
+    <div class="test-section">
+        <h2>Test Statistics</h2>
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-value" id="stat-total">0</div>
+                <div class="stat-label">Total Tests</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="stat-passed">0</div>
+                <div class="stat-label">Passed</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="stat-failed">0</div>
+                <div class="stat-label">Failed</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="stat-errors">0</div>
+                <div class="stat-label">JS Errors</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="results"></div>
+
+    <div class="test-section">
+        <h2>Test Rows Container</h2>
+        <div id="test-container">
+            <div id="cf-upgrades-list"></div>
+            <button onclick="addRow()">Add Test Row</button>
+        </div>
+    </div>
+
+    <!-- Hidden Template (simulates WordPress template) -->
+    <div id="cf-hidden-upgrade-template" style="display: none;">
+        <div class="upgrade-row" data-index="__INDEX__">
+            <div class="row-header">
+                <h4>Upgrade Mapping Rule #__DISPLAY__</h4>
+                <button type="button" class="remove-row" onclick="removeRow(this)">❌ Remove</button>
+            </div>
+            <div class="field-group">
+                <label>Sort Order</label>
+                <input type="hidden" name="cf_upgrades[__INDEX__][sort_order]" value="__INDEX__" />
+            </div>
+            <div class="field-group">
+                <label>From Product ID</label>
+                <input type="hidden" name="cf_upgrades[__INDEX__][from_product_id]" value="123" class="cf-from-product-id" />
+            </div>
+            <div class="field-group">
+                <label>FROM Variation</label>
+                <select name="cf_upgrades[__INDEX__][from_variation_id]" class="cf-from-variation-select" style="width: 100%;">
+                    <option value="">Select variation or leave empty for all</option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label>TO Product</label>
+                <select name="cf_upgrades[__INDEX__][to_product_id]" class="cf-to-product-select" style="width: 100%;">
+                    <option value="">Search products...</option>
+                </select>
+                <input type="hidden" name="cf_upgrades[__INDEX__][to_variation_id]" class="cf-to-variation-id" value="0" />
+            </div>
+            <div class="field-group">
+                <label>Discount Type</label>
+                <select name="cf_upgrades[__INDEX__][discount_type]" class="cf-upgrade-discount-type">
+                    <option value="percent">Percentage</option>
+                    <option value="price">Price</option>
+                    <option value="fixed">Fixed Amount</option>
+                    <option value="coupon">Coupon</option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label>Discount Value</label>
+                <input type="number" name="cf_upgrades[__INDEX__][discount_value]" class="cf-upgrade-discount" step="0.01" min="0" placeholder="0.00" value="" />
+            </div>
+            <div class="field-group">
+                <label>Coupon</label>
+                <select name="cf_upgrades[__INDEX__][coupon_id]" class="cf-coupon-select" style="width: 100%;">
+                    <option value="">Search coupons...</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // Track test results
+        let testResults = [];
+        let jsErrors = [];
+        let upgradeIndex = 0;
+
+        // Capture JavaScript errors
+        window.addEventListener('error', function(e) {
+            jsErrors.push({
+                message: e.message,
+                filename: e.filename,
+                lineno: e.lineno,
+                colno: e.colno
+            });
+            updateStats();
+        });
+
+        // Mock Select2 for testing (simplified version)
+        if (typeof jQuery !== 'undefined') {
+            jQuery.fn.select2 = function(action) {
+                if (action === 'destroy') {
+                    this.removeClass('select2-hidden-accessible');
+                    this.data('select2-initialized', false);
+                } else {
+                    this.addClass('select2-hidden-accessible');
+                    this.data('select2-initialized', true);
+                }
+                return this;
+            };
+        }
+
+        /**
+         * Add new upgrade row from template
+         */
+        function addRow() {
+            const $hiddenTemplate = $('#cf-hidden-upgrade-template');
+            
+            if (!$hiddenTemplate.length) {
+                console.error('Hidden upgrade template not found');
+                return;
+            }
+            
+            // Replace ALL occurrences of __INDEX__ with the current index
+            const row = $hiddenTemplate.html()
+                .replace(/__INDEX__/g, upgradeIndex)
+                .replace(/__DISPLAY__/g, upgradeIndex + 1);
+            
+            $('#cf-upgrades-list').append(row);
+            
+            // Get the newly added row
+            const $newRow = $('#cf-upgrades-list .upgrade-row').last();
+            
+            // Initialize mock Select2
+            $newRow.find('.cf-to-product-select, .cf-coupon-select, .cf-from-variation-select').each(function() {
+                $(this).select2();
+            });
+            
+            upgradeIndex++;
+            
+            logInfo(`Row ${upgradeIndex} added successfully`);
+        }
+
+        /**
+         * Remove upgrade row (with defensive guards)
+         */
+        function removeRow(button) {
+            const $row = $(button).closest('.upgrade-row');
+            
+            // Destroy all Select2/SelectWoo instances with defensive guards
+            $row.find('.cf-to-product-select').each(function() {
+                if ($(this).hasClass('select2-hidden-accessible')) {
+                    try {
+                        $(this).select2('destroy');
+                    } catch (e) {
+                        console.warn('Failed to destroy to-product select2:', e);
+                    }
+                }
+            });
+            
+            $row.find('.cf-coupon-select').each(function() {
+                if ($(this).hasClass('select2-hidden-accessible')) {
+                    try {
+                        $(this).select2('destroy');
+                    } catch (e) {
+                        console.warn('Failed to destroy coupon select2:', e);
+                    }
+                }
+            });
+            
+            $row.find('.cf-from-variation-select').each(function() {
+                if ($(this).hasClass('select2-hidden-accessible')) {
+                    try {
+                        $(this).select2('destroy');
+                    } catch (e) {
+                        console.warn('Failed to destroy from-variation select2:', e);
+                    }
+                }
+            });
+            
+            // Remove the row
+            $row.fadeOut(300, function() {
+                $(this).remove();
+                logInfo('Row removed successfully');
+            });
+        }
+
+        /**
+         * Test Suite
+         */
+        function runAllTests() {
+            clearResults();
+            logInfo('Starting comprehensive test suite...');
+            
+            // Test 1: Add 3 rows
+            test1_AddThreeRows();
+            
+            setTimeout(() => {
+                // Test 2: Delete last row
+                test2_DeleteLastRow();
+                
+                setTimeout(() => {
+                    // Test 3: Delete first row
+                    test3_DeleteFirstRow();
+                    
+                    setTimeout(() => {
+                        // Test 4: Delete all remaining rows
+                        test4_DeleteAllRows();
+                        
+                        setTimeout(() => {
+                            // Test 5: Add one row after deletion
+                            test5_AddOneRow();
+                            
+                            setTimeout(() => {
+                                // Test 6: Verify no __INDEX__ in DOM
+                                test6_VerifyNoPlaceholders();
+                                
+                                // Test 7: Verify field names
+                                test7_VerifyFieldNames();
+                                
+                                // Final summary
+                                showFinalSummary();
+                            }, 400);
+                        }, 400);
+                    }, 400);
+                }, 400);
+            }, 400);
+        }
+
+        function test1_AddThreeRows() {
+            logTest('Test 1: Add Three Rows');
+            addRow();
+            addRow();
+            addRow();
+            
+            const rowCount = $('#cf-upgrades-list .upgrade-row').length;
+            if (rowCount === 3) {
+                logPass('Test 1 PASSED: Successfully added 3 rows');
+            } else {
+                logFail(`Test 1 FAILED: Expected 3 rows, found ${rowCount}`);
+            }
+        }
+
+        function test2_DeleteLastRow() {
+            logTest('Test 2: Delete Last Row');
+            const $rows = $('#cf-upgrades-list .upgrade-row');
+            const lastRow = $rows.last().find('.remove-row')[0];
+            
+            if (lastRow) {
+                removeRow(lastRow);
+                
+                setTimeout(() => {
+                    const rowCount = $('#cf-upgrades-list .upgrade-row').length;
+                    if (rowCount === 2) {
+                        logPass('Test 2 PASSED: Successfully deleted last row, 2 rows remain');
+                    } else {
+                        logFail(`Test 2 FAILED: Expected 2 rows, found ${rowCount}`);
+                    }
+                }, 350);
+            } else {
+                logFail('Test 2 FAILED: Could not find last row');
+            }
+        }
+
+        function test3_DeleteFirstRow() {
+            logTest('Test 3: Delete First Row');
+            const $rows = $('#cf-upgrades-list .upgrade-row');
+            const firstRow = $rows.first().find('.remove-row')[0];
+            
+            if (firstRow) {
+                removeRow(firstRow);
+                
+                setTimeout(() => {
+                    const rowCount = $('#cf-upgrades-list .upgrade-row').length;
+                    if (rowCount === 1) {
+                        logPass('Test 3 PASSED: Successfully deleted first row, 1 row remains');
+                    } else {
+                        logFail(`Test 3 FAILED: Expected 1 row, found ${rowCount}`);
+                    }
+                }, 350);
+            } else {
+                logFail('Test 3 FAILED: Could not find first row');
+            }
+        }
+
+        function test4_DeleteAllRows() {
+            logTest('Test 4: Delete All Remaining Rows');
+            const $rows = $('#cf-upgrades-list .upgrade-row');
+            
+            $rows.each(function() {
+                const btn = $(this).find('.remove-row')[0];
+                if (btn) {
+                    removeRow(btn);
+                }
+            });
+            
+            setTimeout(() => {
+                const rowCount = $('#cf-upgrades-list .upgrade-row').length;
+                if (rowCount === 0) {
+                    logPass('Test 4 PASSED: Successfully deleted all rows');
+                } else {
+                    logFail(`Test 4 FAILED: Expected 0 rows, found ${rowCount}`);
+                }
+            }, 350);
+        }
+
+        function test5_AddOneRow() {
+            logTest('Test 5: Add One Row After Deletion');
+            addRow();
+            
+            const rowCount = $('#cf-upgrades-list .upgrade-row').length;
+            if (rowCount === 1) {
+                logPass('Test 5 PASSED: Successfully added 1 row after deletion');
+            } else {
+                logFail(`Test 5 FAILED: Expected 1 row, found ${rowCount}`);
+            }
+        }
+
+        function test6_VerifyNoPlaceholders() {
+            logTest('Test 6: Verify No __INDEX__ Placeholders in DOM');
+            
+            const htmlContent = $('#cf-upgrades-list').html();
+            const hasPlaceholder = htmlContent.includes('__INDEX__');
+            
+            if (!hasPlaceholder) {
+                logPass('Test 6 PASSED: No __INDEX__ placeholders found in DOM');
+            } else {
+                logFail('Test 6 FAILED: Found __INDEX__ placeholders in DOM');
+                
+                // Find and log all occurrences
+                const matches = htmlContent.match(/[^\s]*__INDEX__[^\s]*/g) || [];
+                logFail(`Found placeholders: ${matches.join(', ')}`);
+            }
+        }
+
+        function test7_VerifyFieldNames() {
+            logTest('Test 7: Verify All Field Names Are Correct');
+            
+            const fields = [
+                'sort_order',
+                'from_product_id',
+                'from_variation_id',
+                'to_product_id',
+                'to_variation_id',
+                'discount_type',
+                'discount_value',
+                'coupon_id'
+            ];
+            
+            let allCorrect = true;
+            const errors = [];
+            
+            $('#cf-upgrades-list .upgrade-row').each(function(rowIndex) {
+                const expectedIndex = upgradeIndex - 1; // Last added row index
+                
+                fields.forEach(field => {
+                    const expectedName = `cf_upgrades[${expectedIndex}][${field}]`;
+                    const $field = $(this).find(`[name="${expectedName}"]`);
+                    
+                    if ($field.length === 0) {
+                        allCorrect = false;
+                        errors.push(`Missing field: ${expectedName}`);
+                    }
+                    
+                    // Check for __INDEX__ in field name
+                    $(this).find('[name*="__INDEX__"]').each(function() {
+                        allCorrect = false;
+                        errors.push(`Found __INDEX__ in field: ${$(this).attr('name')}`);
+                    });
+                });
+            });
+            
+            if (allCorrect) {
+                logPass('Test 7 PASSED: All field names are correctly indexed');
+            } else {
+                logFail('Test 7 FAILED: Some field names are incorrect');
+                errors.forEach(err => logFail(`  - ${err}`));
+            }
+        }
+
+        function simulateFormSubmit() {
+            logTest('Simulating Form Submit - Collecting POST Data');
+            
+            const formData = {};
+            $('#cf-upgrades-list').find('input, select').each(function() {
+                const name = $(this).attr('name');
+                const value = $(this).val();
+                if (name) {
+                    formData[name] = value;
+                }
+            });
+            
+            logInfo('Form Data Preview:');
+            console.log('Form Data:', formData);
+            
+            let hasIndexPlaceholder = false;
+            Object.keys(formData).forEach(key => {
+                if (key.includes('__INDEX__')) {
+                    hasIndexPlaceholder = true;
+                    logFail(`Found __INDEX__ in POST payload: ${key}`);
+                }
+            });
+            
+            if (!hasIndexPlaceholder) {
+                logPass('POST payload verification PASSED: No __INDEX__ placeholders');
+            } else {
+                logFail('POST payload verification FAILED: Found __INDEX__ placeholders');
+            }
+            
+            logInfo('<pre>' + JSON.stringify(formData, null, 2) + '</pre>');
+        }
+
+        function inspectDOM() {
+            logTest('DOM Inspection');
+            const htmlContent = $('#cf-upgrades-list').html();
+            logInfo('<pre>' + escapeHtml(htmlContent) + '</pre>');
+        }
+
+        function showFinalSummary() {
+            const passed = testResults.filter(r => r.type === 'pass').length;
+            const failed = testResults.filter(r => r.type === 'fail').length;
+            const total = passed + failed;
+            
+            logInfo('<h2>📊 Final Test Summary</h2>');
+            
+            if (failed === 0 && jsErrors.length === 0) {
+                logPass(`<strong>✅ ALL TESTS PASSED!</strong><br>Total: ${total} | Passed: ${passed} | Failed: ${failed} | JS Errors: ${jsErrors.length}`);
+            } else {
+                logFail(`<strong>❌ SOME TESTS FAILED</strong><br>Total: ${total} | Passed: ${passed} | Failed: ${failed} | JS Errors: ${jsErrors.length}`);
+            }
+            
+            if (jsErrors.length > 0) {
+                logFail('<h3>JavaScript Errors:</h3>');
+                jsErrors.forEach(err => {
+                    logFail(`${err.message} (${err.filename}:${err.lineno}:${err.colno})`);
+                });
+            }
+        }
+
+        // Logging functions
+        function logTest(message) {
+            log('info', '🧪 ' + message);
+        }
+
+        function logPass(message) {
+            log('pass', '✅ ' + message);
+        }
+
+        function logFail(message) {
+            log('fail', '❌ ' + message);
+        }
+
+        function logInfo(message) {
+            log('info', 'ℹ️ ' + message);
+        }
+
+        function log(type, message) {
+            testResults.push({ type, message });
+            
+            const div = document.createElement('div');
+            div.className = 'test-result ' + type;
+            div.innerHTML = message;
+            document.getElementById('results').appendChild(div);
+            
+            updateStats();
+        }
+
+        function updateStats() {
+            const passed = testResults.filter(r => r.type === 'pass').length;
+            const failed = testResults.filter(r => r.type === 'fail').length;
+            const total = passed + failed;
+            
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-passed').textContent = passed;
+            document.getElementById('stat-failed').textContent = failed;
+            document.getElementById('stat-errors').textContent = jsErrors.length;
+        }
+
+        function clearResults() {
+            testResults = [];
+            jsErrors = [];
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('cf-upgrades-list').innerHTML = '';
+            upgradeIndex = 0;
+            updateStats();
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+</html>

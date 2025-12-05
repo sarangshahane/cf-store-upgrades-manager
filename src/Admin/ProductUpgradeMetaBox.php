@@ -39,6 +39,8 @@ class ProductUpgradeMetaBox {
 	public function init(): void {
 		add_action( 'add_meta_boxes', array( $this, 'add_meta_box' ) );
 		add_action( 'wp_ajax_cf_get_product_variations', array( $this, 'ajax_get_product_variations' ) );
+		add_action( 'wp_ajax_cf_search_products_variations', array( $this, 'ajax_search_products_variations' ) );
+		add_action( 'wp_ajax_cf_search_coupons', array( $this, 'ajax_search_coupons' ) );
 	}
 
 	/**
@@ -62,14 +64,21 @@ class ProductUpgradeMetaBox {
 	 * @param \WP_Post $post The post object.
 	 */
 	public function render( $post ): void {
-		// Output nonce field for security
-		wp_nonce_field( self::NONCE_ACTION, self::NONCE_FIELD );
-
 		// Enqueue Select2 for better product selection
 		$this->enqueue_scripts();
 
+		// Load existing rules for this product
+		$repository = \StoreUpgradesManager\Data\UpgradeRepository::instance();
+		$all_rules = $repository->list_all_rules();
+		$product_rules = array_filter( $all_rules, function( $rule ) use ( $post ) {
+			return isset( $rule['from_product_id'] ) && absint( $rule['from_product_id'] ) === absint( $post->ID );
+		} );
+
 		?>
 		<div class="cf-upgrades-metabox-wrapper">
+			<!-- Single nonce field for the entire metabox -->
+			<?php wp_nonce_field( self::NONCE_ACTION, self::NONCE_FIELD ); ?>
+			
 			<div class="cf-upgrades-description">
 				<p><?php esc_html_e( 'Configure upgrade options for this product. Customers who own this product can upgrade to the selected products with optional discounts.', 'cf-store-upgrades-manager' ); ?></p>
 			</div>
@@ -82,9 +91,34 @@ class ProductUpgradeMetaBox {
 			</p>
 
 			<div class="cf-upgrades-container">
-				<!-- Upgrades will be dynamically added here -->
 				<div id="cf-upgrades-list">
-					<!-- Placeholder for upgrade rows -->
+					<?php
+					// Render existing upgrade rules
+					if ( ! empty( $product_rules ) ) :
+						$index = 0;
+						foreach ( $product_rules as $upgrade ) :
+							$data = array(
+								'index'         => $index,
+								'index_display' => $index + 1,
+								'upgrade'       => $upgrade,
+							);
+							include CF_STORE_UPGRADES_MANAGER_DIR . 'templates/admin-upgrade-row-template.php';
+							$index++;
+						endforeach;
+					endif;
+					?>
+				</div>
+
+				<!-- Hidden template for JavaScript cloning -->
+				<div id="cf-hidden-upgrade-template" style="display: none;">
+					<?php
+					$data = array(
+						'index'         => '__INDEX__',
+						'index_display' => '__DISPLAY__',
+						'upgrade'       => null,
+					);
+					include CF_STORE_UPGRADES_MANAGER_DIR . 'templates/admin-upgrade-row-template.php';
+					?>
 				</div>
 
 				<div class="cf-upgrades-actions">
@@ -94,76 +128,6 @@ class ProductUpgradeMetaBox {
 				</div>
 			</div>
 
-			<!-- Template for upgrade row -->
-			<script type="text/html" id="cf-upgrade-row-template">
-				<div class="cf-upgrade-row" data-index="{{INDEX}}">
-					<div class="cf-upgrade-row-header">
-						<h4><?php esc_html_e( 'Upgrade Option', 'cf-store-upgrades-manager' ); ?> #{{INDEX_DISPLAY}}</h4>
-						<button type="button" class="button-link cf-remove-upgrade" aria-label="<?php esc_attr_e( 'Remove upgrade option', 'cf-store-upgrades-manager' ); ?>">
-							<span class="dashicons dashicons-no-alt"></span>
-						</button>
-					</div>
-
-					<div class="cf-upgrade-row-content">
-						<input type="hidden" name="cf_upgrades[{{INDEX}}][sort_order]" value="{{INDEX}}" />
-
-						<div class="cf-field-group">
-							<label for="cf_upgrade_product_{{INDEX}}">
-								<?php esc_html_e( 'Upgrade To Product', 'cf-store-upgrades-manager' ); ?>
-								<span class="required">*</span>
-							</label>
-							<select 
-								name="cf_upgrades[{{INDEX}}][product_id]" 
-								id="cf_upgrade_product_{{INDEX}}" 
-								class="cf-upgrade-product-select wc-product-search" 
-								style="width: 100%;" 
-								data-placeholder="<?php esc_attr_e( 'Select a product...', 'cf-store-upgrades-manager' ); ?>"
-								data-allow_clear="true">
-								<option value=""><?php esc_html_e( 'Select a product...', 'cf-store-upgrades-manager' ); ?></option>
-							</select>
-						</div>
-
-						<div class="cf-field-group">
-							<label for="cf_upgrade_variation_{{INDEX}}">
-								<?php esc_html_e( 'Variation (optional)', 'cf-store-upgrades-manager' ); ?>
-							</label>
-							<select 
-								name="cf_upgrades[{{INDEX}}][variation_id]" 
-								id="cf_upgrade_variation_{{INDEX}}" 
-								class="cf-upgrade-variation-selector">
-								<option value="0"><?php esc_html_e( 'All Variations / Not Applicable', 'cf-store-upgrades-manager' ); ?></option>
-							</select>
-						</div>
-
-						<div class="cf-field-group">
-							<label for="cf_upgrade_discount_{{INDEX}}">
-								<?php esc_html_e( 'Discount Amount', 'cf-store-upgrades-manager' ); ?>
-							</label>
-							<input 
-								type="number" 
-								name="cf_upgrades[{{INDEX}}][discount_value]" 
-								id="cf_upgrade_discount_{{INDEX}}" 
-								class="cf-upgrade-discount" 
-								step="0.01" 
-								min="0" 
-								placeholder="0.00" />
-						</div>
-
-						<div class="cf-field-group">
-							<label for="cf_upgrade_discount_type_{{INDEX}}">
-								<?php esc_html_e( 'Discount Type', 'cf-store-upgrades-manager' ); ?>
-							</label>
-							<select 
-								name="cf_upgrades[{{INDEX}}][discount_type]" 
-								id="cf_upgrade_discount_type_{{INDEX}}" 
-								class="cf-upgrade-discount-type">
-								<option value="fixed"><?php esc_html_e( 'Fixed Amount', 'cf-store-upgrades-manager' ); ?></option>
-								<option value="percent"><?php esc_html_e( 'Percentage', 'cf-store-upgrades-manager' ); ?></option>
-							</select>
-						</div>
-					</div>
-				</div>
-			</script>
 		</div>
 
 		<style>
@@ -204,12 +168,43 @@ class ProductUpgradeMetaBox {
 			}
 			.cf-upgrade-row-content {
 				display: grid;
-				grid-template-columns: 2fr 1fr 150px 150px;
-				gap: 15px;
+				grid-template-columns: 360px 360px 360px;
+				gap: 20px;
+				align-items: center;
+			}
+			.cf-mapping-section {
+				display: flex;
+				flex-direction: column;
+				gap: 10px;
+			}
+			.cf-section-title {
+				margin: 0 0 10px 0;
+				font-size: 12px;
+				font-weight: 600;
+				color: #2271b1;
+				text-transform: uppercase;
+			}
+			.cf-mapping-arrow {
+				display: none;
+				align-items: center;
+				justify-content: center;
+				font-size: 32px;
+				color: #2271b1;
+				padding-top: 30px;
+			}
+			.cf-discount-section {
+				display: flex;
+				flex-direction: column;
+				gap: 10px;
+			}
+			.cf-discount-fields {
+				display: flex;
+				gap: 10px;
 			}
 			.cf-field-group {
 				display: flex;
 				flex-direction: column;
+				flex: 1;
 			}
 			.cf-field-group label {
 				margin-bottom: 5px;
@@ -218,6 +213,19 @@ class ProductUpgradeMetaBox {
 			}
 			.cf-field-group .required {
 				color: #dc3232;
+			}
+			.cf-help-tip {
+				display: inline-block;
+				width: 16px;
+				height: 16px;
+				line-height: 16px;
+				text-align: center;
+				border-radius: 50%;
+				background: #2271b1;
+				color: #fff;
+				font-size: 12px;
+				cursor: help;
+				margin-left: 4px;
 			}
 			.cf-upgrades-actions {
 				margin-top: 15px;
@@ -246,58 +254,6 @@ class ProductUpgradeMetaBox {
 		if ( ! wp_script_is( 'wc-enhanced-select', 'enqueued' ) ) {
 			wp_enqueue_script( 'wc-enhanced-select' );
 		}
-
-		// Add inline script for Select2 initialization
-		wp_add_inline_script(
-			'wc-enhanced-select',
-			$this->get_inline_script(),
-			'after'
-		);
-	}
-
-	/**
-	 * Get inline JavaScript for Select2 and dynamic row management
-	 *
-	 * @return string JavaScript code
-	 */
-	private function get_inline_script(): string {
-		return "
-			jQuery(document).ready(function($) {
-				let upgradeIndex = 0;
-
-				// Initialize Select2 on existing selects
-				function initSelect2() {
-					$('.cf-upgrade-product-select').select2({
-						placeholder: '" . esc_js( __( 'Select a product...', 'cf-store-upgrades-manager' ) ) . "',
-						allowClear: true,
-						width: '100%'
-					});
-				}
-
-				// Add new upgrade row
-				$('#cf-add-upgrade-btn').on('click', function(e) {
-					e.preventDefault();
-					
-					const template = $('#cf-upgrade-row-template').html();
-					const row = template
-						.replace(/{{INDEX}}/g, upgradeIndex)
-						.replace(/{{INDEX_DISPLAY}}/g, upgradeIndex + 1);
-					
-					$('#cf-upgrades-list').append(row);
-					initSelect2();
-					upgradeIndex++;
-				});
-
-				// Remove upgrade row
-				$(document).on('click', '.cf-remove-upgrade', function(e) {
-					e.preventDefault();
-					$(this).closest('.cf-upgrade-row').remove();
-				});
-
-				// Initialize on page load
-				initSelect2();
-			});
-		";
 	}
 
 	/**
@@ -329,5 +285,160 @@ class ProductUpgradeMetaBox {
 		}
 
 		wp_send_json_success( $variations );
+	}
+
+	/**
+	 * AJAX handler to search products and variations
+	 */
+	public function ajax_search_products_variations() {
+		check_ajax_referer( 'cf_upgrades_admin', 'nonce' );
+
+		$term = sanitize_text_field( $_GET['term'] ?? '' );
+		if ( strlen( $term ) < 2 ) {
+			wp_send_json_success( [] );
+		}
+
+		$results = [];
+		$added_ids = []; // Track added IDs to prevent duplicates
+
+		// Helper function to add result if not duplicate
+		$add_result = function( $product, $include_sku = false ) use ( &$results, &$added_ids ) {
+			if ( ! $product || in_array( $product->get_id(), $added_ids ) ) {
+				return;
+			}
+			
+			$added_ids[] = $product->get_id();
+			
+			if ( $product->is_type( 'variation' ) ) {
+				$text = wp_strip_all_tags( $product->get_formatted_name() );
+				if ( $include_sku && $product->get_sku() ) {
+					$text .= ' (SKU: ' . $product->get_sku() . ')';
+				}
+				$results[] = [
+					'id'           => $product->get_id(),
+					'text'         => $text,
+					'product_id'   => $product->get_parent_id(),
+					'variation_id' => $product->get_id(),
+				];
+			} else {
+				$text = $product->get_name();
+				if ( $include_sku && $product->get_sku() ) {
+					$text .= ' (SKU: ' . $product->get_sku() . ')';
+				}
+				$results[] = [
+					'id'           => $product->get_id(),
+					'text'         => $text,
+					'product_id'   => $product->get_id(),
+					'variation_id' => 0,
+				];
+			}
+		};
+
+		// 1. Direct ID search if numeric
+		if ( is_numeric( $term ) ) {
+			$product = wc_get_product( absint( $term ) );
+			if ( $product ) {
+				$add_result( $product );
+				
+				// If variable, also add all variations
+				if ( $product->is_type( 'variable' ) ) {
+					foreach ( $product->get_children() as $variation_id ) {
+						$variation = wc_get_product( $variation_id );
+						if ( $variation ) {
+							$add_result( $variation );
+						}
+					}
+				}
+			}
+		}
+
+		// 2. Search by product title (substring match)
+		$args = [
+			'post_type'      => 'product',
+			'post_status'    => 'publish',
+			's'              => $term,
+			'posts_per_page' => 20,
+		];
+
+		$products = get_posts( $args );
+
+		foreach ( $products as $product_post ) {
+			$product = wc_get_product( $product_post->ID );
+			
+			if ( ! $product ) {
+				continue;
+			}
+
+			$add_result( $product );
+
+			// If variable product, add matching variations
+			if ( $product->is_type( 'variable' ) ) {
+				foreach ( $product->get_children() as $variation_id ) {
+					$variation = wc_get_product( $variation_id );
+					
+					if ( ! $variation ) {
+						continue;
+					}
+					
+					// Check if variation name/attributes match search term (substring)
+					$formatted_name = wp_strip_all_tags( $variation->get_formatted_name() );
+					if ( stripos( $formatted_name, $term ) !== false ) {
+						$add_result( $variation );
+					}
+				}
+			}
+		}
+		
+		// 3. Search by SKU (substring match)
+		global $wpdb;
+		$sku_search = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT post_id FROM {$wpdb->postmeta} 
+				 WHERE meta_key = '_sku' 
+				 AND meta_value LIKE %s 
+				 LIMIT 20",
+				'%' . $wpdb->esc_like( $term ) . '%'
+			)
+		);
+		
+		foreach ( $sku_search as $sku_result ) {
+			$product = wc_get_product( $sku_result->post_id );
+			if ( $product ) {
+				$add_result( $product, true ); // Include SKU in display
+			}
+		}
+
+		wp_send_json_success( $results );
+	}
+
+	/**
+	 * AJAX handler to search coupons
+	 */
+	public function ajax_search_coupons() {
+		check_ajax_referer( 'cf_upgrades_admin', 'nonce' );
+
+		$term = sanitize_text_field( $_GET['term'] ?? '' );
+		if ( strlen( $term ) < 2 ) {
+			wp_send_json_success( [] );
+		}
+
+		$args = [
+			'post_type'      => 'shop_coupon',
+			'post_status'    => 'publish',
+			's'              => $term,
+			'posts_per_page' => 20,
+		];
+
+		$coupons = get_posts( $args );
+		$results = [];
+
+		foreach ( $coupons as $coupon_post ) {
+			$results[] = [
+				'id'   => $coupon_post->ID,
+				'text' => $coupon_post->post_title,
+			];
+		}
+
+		wp_send_json_success( $results );
 	}
 }

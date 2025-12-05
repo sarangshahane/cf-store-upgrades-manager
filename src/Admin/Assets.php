@@ -61,6 +61,23 @@ class Assets {
 			filemtime( plugin_dir_path( dirname( __DIR__, 1 ) ) . 'assets/css/admin.css' )
 		);
 
+		// Load existing rules for this product
+		$repository = \StoreUpgradesManager\Data\UpgradeRepository::instance();
+		$all_rules = $repository->list_all_rules();
+		$product_rules = array_filter( $all_rules, function( $rule ) use ( $post ) {
+			return isset( $rule['from_product_id'] ) && absint( $rule['from_product_id'] ) === absint( $post->ID );
+		} );
+
+		// Localize script with upgrade data
+		wp_localize_script(
+			'cf-upgrades-admin',
+			'cfUpgradesData',
+			array(
+				'upgrades'  => array_values( $product_rules ),
+				'productId' => $post->ID,
+			)
+		);
+
 		// Localize script with translations and AJAX data
 		wp_localize_script(
 			'cf-upgrades-admin',
