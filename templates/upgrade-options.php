@@ -47,6 +47,16 @@ $current_name = $current_product ? $current_product->get_name() : __( 'Unknown P
 					$upgrade_id   = $option['upgrade_id'];
 					$is_current   = ( $upgrade_id === $current_plan_id );
 					
+					// Get payment date for pricing breakdown
+					$payment_date = '';
+					if ( ! empty( $option['pricing_breakdown']['payment_date'] ) ) {
+						$payment_date = $option['pricing_breakdown']['payment_date'];
+					} elseif ( $subscription->get_date_created() ) {
+						$payment_date = $subscription->get_date_created()->date_i18n( 'F j, Y' );
+					} else {
+						$payment_date = date_i18n( 'F j, Y' );
+					}
+					
 					// Build card classes matching OLD plugin structure
 					$buo_column_classes = array();
 					$buo_column_classes[] = 'cf-store-user-upgradables-item';
@@ -56,6 +66,8 @@ $current_name = $current_product ? $current_product->get_name() : __( 'Unknown P
 					
 					if ( $is_current ) {
 						$buo_column_classes[] = 'cf-store-current-plan';
+						$buo_column_classes[] = 'cf-store-user-upgradables-item--current'; // OLD plugin class
+						$buo_column_classes[] = 'disabled';
 					}
 					
 					if ( (int) floor( $option['prorated_price'] ) === 0 ) {
@@ -94,24 +106,21 @@ $current_name = $current_product ? $current_product->get_name() : __( 'Unknown P
 										<div class="bsf-tooltip-content">
 											<ul>
 												<?php
+												// CRITICAL FIX #3: Match OLD plugin tooltip structure exactly
 												if ( ! empty( $option['pricing_breakdown'] ) ) {
 													$breakdown = $option['pricing_breakdown'];
-													echo '<li>Price for Product: <strong>' . wp_kses_post( wc_price( $breakdown['new_price'] ?? $option['upgrade_price'] ) ) . '</strong></li>';
-													
-													if ( ! empty( $breakdown['amount_paid'] ) ) {
-														$payment_date = ! empty( $breakdown['payment_date'] ) ? $breakdown['payment_date'] : date_i18n( 'F j, Y' );
-														echo '<li>You Paid: <strong>' . wp_kses_post( wc_price( $breakdown['amount_paid'] ) ) . '</strong> (on ' . esc_html( $payment_date ) . ')</li>';
-													}
-													
-													if ( ! empty( $breakdown['price_difference'] ) ) {
-														$price_diff_new = $breakdown['new_price'] ?? $option['upgrade_price'];
-														$price_diff_old = $breakdown['amount_paid'] ?? 0;
-														echo '<li>Price Difference: <strong>' . wp_kses_post( wc_price( $breakdown['price_difference'] ) ) . '</strong> (' . wp_kses_post( wc_price( $price_diff_new ) ) . ' - ' . wp_kses_post( wc_price( $price_diff_old ) ) . ')</li>';
-													}
+													$new_price = $breakdown['new_price'] ?? $option['upgrade_price'];
+													$current_price = $breakdown['current_price'] ?? $breakdown['amount_paid'] ?? 0;
+													$price_diff = abs( $breakdown['price_difference'] ?? ( $new_price - $current_price ) );
+																											
+													echo '<li>Price for Product: <strong>$' . number_format( $new_price, 0 ) . '</strong></li>';
+													echo '<li>You Paid: <strong>$' . number_format( $current_price, 0 ) . '</strong> (on ' . esc_html( $payment_date ) . ')</li>';
+													echo '<li>Price Difference: <strong>$' . number_format( $price_diff, 0 ) . '</strong> ($' . number_format( $new_price, 0 ) . ' - $' . number_format( $current_price, 0 ) . ')</li>';
 												} else {
 													echo '<li>Price for Product: <strong>' . wp_kses_post( wc_price( $option['upgrade_price'] ) ) . '</strong></li>';
 												}
-												
+																										
+												// Use same formatted value as H2 header
 												echo '<li>Effective Upgrade Price: <strong>' . wp_kses_post( wc_price( $option['prorated_price'] ) ) . '</strong></li>';
 												?>
 											</ul>

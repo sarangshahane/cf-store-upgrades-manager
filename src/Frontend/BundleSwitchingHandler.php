@@ -34,6 +34,9 @@ class BundleSwitchingHandler {
 	 * @return void
 	 */
 	public function init(): void {
+		// CRITICAL FIX #4: Add bundle product add-to-cart validation (matches OLD plugin)
+		add_filter( 'woocommerce_add_to_cart_validation', array( $this, 'allow_bundle_add_to_cart' ), 10, 3 );
+		
 		// Allow bundle products to be added during subscription switch
 		add_filter( 'woocommerce_is_subscription', array( $this, 'mark_bundle_as_subscription' ), 10, 3 );
 		
@@ -269,5 +272,48 @@ class BundleSwitchingHandler {
 		$cart_item_data['bundle_upgrade'] = true;
 
 		return $cart_item_data;
+	}
+
+	/**
+	 * Allow bundle products to be added to cart during upgrade.
+	 *
+	 * Bypasses WooToolkit/WCS restrictions when adding bundles as subscription switches.
+	 *
+	 * @param bool $passed      Validation status.
+	 * @param int  $product_id  Product ID.
+	 * @param int  $quantity    Quantity.
+	 * @return bool Modified validation status.
+	 */
+	public function allow_bundle_add_to_cart( bool $passed, int $product_id, int $quantity ): bool {
+		// Only intercept during bundle upgrade requests
+		if ( ! isset( $_GET['bundle-subscription'] ) || ! isset( $_GET['bundle-item'] ) ) {
+			return $passed;
+		}
+
+		// Check if this is a bundle product
+		if ( ! $this->is_bundle_product( $product_id ) ) {
+			return $passed;
+		}
+
+		// Verify nonce for security
+		if ( empty( $_GET['_wcsnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wcsnonce'] ) ), 'wcs_switch_request' ) ) {
+			return $passed;
+		}
+
+		$subscription_id = absint( $_GET['bundle-subscription'] );
+
+		// Verify subscription exists and belongs to current user
+		if ( function_exists( 'wcs_get_subscription' ) ) {
+			$subscription = wcs_get_subscription( $subscription_id );
+			
+			if ( ! $subscription || $subscription->get_user_id() !== get_current_user_id() ) {
+				return false; // Deny if subscription doesn't belong to user
+			}
+
+			// Allow the bundle to be added
+			return true;
+		}
+
+		return $passed;
 	}
 }

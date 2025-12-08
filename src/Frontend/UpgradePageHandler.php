@@ -601,10 +601,6 @@ class UpgradePageHandler {
 			$upgrade_options = $this->get_upgrade_options( $product_id );
 		}
 
-		if ( empty( $upgrade_options ) ) {
-			return array();
-		}
-
 		$prepared_options = array();
 		$current_product  = $item->get_product();
 
@@ -614,6 +610,18 @@ class UpgradePageHandler {
 
 		$subscription_id = $subscription->get_id();
 		$item_id        = $item->get_id();
+
+		// CRITICAL FIX #1: Add current plan as first option (matching OLD plugin)
+		$current_plan_id = $variation_id > 0 ? $variation_id : $product_id;
+		$current_plan_option = array(
+			'product_id'      => $product_id,
+			'variation_id'    => $variation_id,
+			'product'         => $current_product,
+			'discount_type'   => 'percent',
+			'discount_value'  => 0,
+			'sort_order'      => -1, // Always first
+		);
+		array_unshift( $upgrade_options, $current_plan_option );
 
 		foreach ( $upgrade_options as $option ) {
 			$upgrade_product = $option['product'];
